@@ -1,4 +1,4 @@
-# Doenças do café por foto da folha
+# Diagnóstico de doenças do café por foto da folha: IA como segunda opinião
 
 Projeto da disciplina **SIN 323 (Inteligência Artificial, UFV, 2026/2)**.
 
