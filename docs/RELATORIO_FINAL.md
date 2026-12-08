@@ -196,6 +196,22 @@ python -P app/app.py --sem-convnext   # passo 2 só com as árvores
   passo 1 no teste. Em uma RTX 4050, a primeira análise levou cerca de 22 s (carrega o SAM e os modelos); depois, cerca
   de 1,3 s por foto.
 
+### Aplicativo para celular
+
+`cafe-app/` é um aplicativo Android (Cordova). Ele escolhe fotos da galeria ou tira uma foto com a câmera, reduz
+cada uma para 1600 px e a envia para `app/api.py`, uma API local que roda no computador. A API usa os mesmos modelos
+e a mesma lógica de `app/app.py` e devolve, para cada foto, a resposta (saudável, doença ou incerto), a
+probabilidade de cada doença com o seu limiar, a severidade e a foto com o contorno da folha e os círculos.
+
+- O celular e o computador precisam estar na mesma rede. A API escuta em todas as interfaces (`0.0.0.0`, porta 5000)
+  e não pede senha: use-a só em uma rede de confiança.
+- No aplicativo, o endereço do computador é informado em "Servidor do modelo" (`http://IP-DO-COMPUTADOR:5000`) e
+  conferido com **Testar**.
+- As fotos são analisadas uma por vez. A primeira demora mais, porque os modelos são carregados; o aplicativo espera
+  até 4 minutos por foto.
+- `python -P app/api.py --sem-convnext` responde o passo 2 só com as árvores; `--sem-sam` acha o contorno da folha só
+  pela cor.
+
 ## Limitações
 
 - **Só folhas destacadas sobre fundo claro.** Folhas fotografadas na planta e de outras regiões não foram medidas.
@@ -225,6 +241,8 @@ python -P app/app.py --sem-convnext   # passo 2 só com as árvores
 | Caminho | Conteúdo |
 |---|---|
 | `app/app.py`, `app/templates/` | aplicativo local (Flask) |
+| `app/api.py` | API local para o aplicativo de celular: recebe a foto e devolve o diagnóstico em JSON |
+| `cafe-app/` | aplicativo Android (Cordova): escolhe ou tira a foto e mostra a resposta |
 | `src/hough_inferir.py` | aplica os modelos a uma foto solta (SAM na hora) |
 | `src/hough.py` | da foto aos círculos do Hough e aos atributos |
 | `src/hough_treinar.py` | extração em lote, modelo de dois níveis (passo 1), validação cruzada e modelo final |
@@ -261,6 +279,18 @@ python -P src/hough_doencas.py final               # grava models/bracol_doencas
 python -P src/hough_doencas.py teste               # teste do passo 2, uma vez
 python -P app/app.py                               # aplicativo em http://127.0.0.1:5000
 python -P -m unittest discover -s tests            # testes automaticos
+```
+
+Aplicativo para celular (requer Node.js e Android Studio, com o Android SDK e o Java):
+
+```bash
+python -P app/api.py                  # no computador: API em http://IP-DO-COMPUTADOR:5000
+cd cafe-app
+npm install -g cordova
+npm install
+cordova prepare
+cordova requirements android          # confere Java, Android SDK e Gradle
+cordova build android                 # gera platforms/android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
 Treinar de novo nesta máquina (RTX 4050) deu os mesmos modelos e os mesmos números; em outra GPU ou com outras versões

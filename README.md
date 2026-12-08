@@ -74,6 +74,39 @@ set PYTHONPATH=src
 python -P -m unittest discover -s tests
 ```
 
+## Aplicativo para celular (Android) [Experimental]
+
+O aplicativo de celular fica em `cafe-app/`. Ele não roda os modelos: tira ou escolhe a foto e manda para o
+computador, que analisa e devolve a resposta. O celular e o computador precisam estar na mesma rede Wi-Fi.
+
+1. No computador, com o ambiente ativado, ligue a API:
+
+   ```bash
+   python -P app/api.py
+   ```
+
+2. Descubra o IP do computador (no Windows: `ipconfig`, linha "Endereço IPv4"). Se o Windows perguntar, deixe o
+   Python usar a rede privada.
+3. Instale o aplicativo no celular (veja abaixo).
+4. No aplicativo, abra "Servidor do modelo", digite `http://IP-DO-COMPUTADOR:5000` e toque em **Testar**. Deve
+   aparecer "Conectado ao servidor."
+5. Escolha ou tire as fotos e toque em **Analisar**. A primeira foto demora mais, porque os modelos são carregados.
+
+Para gerar o aplicativo, instale o [Node.js](https://nodejs.org) e o
+[Android Studio](https://developer.android.com/studio) (ele traz o Android SDK e o Java). Depois:
+
+```bash
+cd cafe-app
+npm install -g cordova
+npm install
+cordova prepare
+cordova requirements android
+cordova build android
+```
+
+O instalador fica em `cafe-app/platforms/android/app/build/outputs/apk/debug/app-debug.apk`. Com o celular ligado
+no cabo USB e a depuração USB ativada, `cordova run android` gera e instala direto.
+
 ## Pastas
 
 ```text
@@ -81,6 +114,7 @@ python -P -m unittest discover -s tests
 ├── README.md
 ├── requirements.txt
 ├── app/       aplicativo (Flask)
+├── cafe-app/  aplicativo para celular (Android, Cordova)
 ├── src/       código: Hough, classificadores, ConvNeXt-Tiny e avaliação
 ├── tests/     testes automáticos
 ├── models/    modelos usados pelo aplicativo
