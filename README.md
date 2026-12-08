@@ -157,8 +157,8 @@ Antes desta versão, o projeto testou uma ConvNeXt-Tiny sozinha no BRACOL e um d
 
 ## Autores
 
-- Ana Flávia Tavares Alves
-- Laissa Rosa dos Santos
-- Raul Suzuki Borges
+- Ana Flávia Tavares Alves - 8772
+- Laissa Rosa dos Santos - 9390
+- Raul Suzuki Borges - 9352
 
 Universidade Federal de Viçosa, 2026/2
